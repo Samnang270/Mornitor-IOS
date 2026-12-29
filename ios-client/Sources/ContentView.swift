@@ -18,7 +18,7 @@ struct ContentView: View {
                     }
             } else {
                 VStack(spacing: 20) {
-                    Text("Mornitor IOS")
+                    Text("MornitorX")
                         .font(.largeTitle.bold())
                         .foregroundColor(.white)
 
@@ -46,6 +46,16 @@ struct ContentView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
+
+                    if let telegramURL = URL(string: "https://t.me/samnangem") {
+                        Link(destination: telegramURL) {
+                            Label("Contact on Telegram", systemImage: "paperplane.fill")
+                                .font(.footnote.weight(.medium))
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(.blue)
+                        .padding(.top, 8)
+                    }
                 }
                 .padding()
             }

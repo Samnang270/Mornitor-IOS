@@ -23,3 +23,4 @@ E:\Mornitor IOS\windows-host\obj\Debug\net8.0-windows\refint\MonitorHost.dll
 E:\Mornitor IOS\windows-host\obj\Debug\net8.0-windows\MonitorHost.pdb
 E:\Mornitor IOS\windows-host\obj\Debug\net8.0-windows\MonitorHost.genruntimeconfig.cache
 E:\Mornitor IOS\windows-host\obj\Debug\net8.0-windows\ref\MonitorHost.dll
+E:\Mornitor IOS\windows-host\obj\Debug\net8.0-windows\MonitorHost.sourcelink.json
