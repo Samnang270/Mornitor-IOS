@@ -16,6 +16,8 @@ public sealed class DxgiScreenCapture : IDisposable
 
     public int Width { get; }
     public int Height { get; }
+    public int Left { get; }
+    public int Top { get; }
 
     private DxgiScreenCapture(
         ID3D11Device device,
@@ -23,7 +25,9 @@ public sealed class DxgiScreenCapture : IDisposable
         IDXGIOutputDuplication duplication,
         ID3D11Texture2D stagingTexture,
         int width,
-        int height)
+        int height,
+        int left,
+        int top)
     {
         _device = device;
         _context = context;
@@ -31,6 +35,8 @@ public sealed class DxgiScreenCapture : IDisposable
         _stagingTexture = stagingTexture;
         Width = width;
         Height = height;
+        Left = left;
+        Top = top;
     }
 
     public static List<DisplayInfo> EnumerateDisplays()
@@ -95,7 +101,10 @@ public sealed class DxgiScreenCapture : IDisposable
                 };
 
                 var staging = device.CreateTexture2D(texDesc);
-                return new DxgiScreenCapture(device, context, duplication, staging, width, height);
+                return new DxgiScreenCapture(
+                    device, context, duplication, staging,
+                    width, height,
+                    desc.DesktopCoordinates.Left, desc.DesktopCoordinates.Top);
             }
         }
     }

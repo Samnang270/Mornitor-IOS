@@ -14,16 +14,20 @@ if (displays.Count == 0)
     return;
 }
 
+Console.WriteLine("Available Displays:");
+for (int i = 0; i < displays.Count; i++)
+    Console.WriteLine($"  [{i}] {displays[i].Name} ({displays[i].Width}x{displays[i].Height})");
+
 // Auto-select virtual display (last non-primary display) if available, otherwise Display 0
 int selectedIndex = displays.Count > 1 ? displays.Count - 1 : 0;
-var selected = displays[selectedIndex];
-
 if (args.Length > 0 && int.TryParse(args[0], out int argIdx) && argIdx >= 0 && argIdx < displays.Count)
-    selected = displays[argIdx];
+    selectedIndex = argIdx;
 
-Console.WriteLine($"Auto-selected Display [{selectedIndex}]: {selected.Name} ({selected.Width}x{selected.Height})");
+var selected = displays[selectedIndex];
+Console.WriteLine($"Using Display [{selectedIndex}]: {selected.Name} ({selected.Width}x{selected.Height})");
 
-const int port = 5555;
+const int wifiPort = 5555;
+const int usbPort = 5557;
 using var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
 {
@@ -48,7 +52,7 @@ try
     iproxyProcess = Process.Start(new ProcessStartInfo
     {
         FileName = "iproxy",
-        Arguments = $"{port} {port}",
+        Arguments = $"{usbPort} {wifiPort}",
         UseShellExecute = false,
         CreateNoWindow = true,
         RedirectStandardOutput = true,
@@ -70,8 +74,8 @@ Console.WriteLine("Ready! Open Mornitor IOS on your iPhone/iPad (Wi-Fi or USB)..
 try
 {
     await Task.WhenAll(
-        server.RunWifiAsync(port, cts.Token),
-        server.RunUsbAsync(port, cts.Token)
+        server.RunWifiAsync(wifiPort, cts.Token),
+        server.RunUsbAsync(usbPort, cts.Token)
     );
 }
 finally

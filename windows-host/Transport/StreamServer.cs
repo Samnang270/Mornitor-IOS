@@ -47,7 +47,7 @@ public sealed class StreamServer
 
     public async Task RunUsbAsync(int port, CancellationToken ct)
     {
-        Console.WriteLine($"[USB] Connecting to 127.0.0.1:{port} (ensure 'iproxy {port} {port}' is running)...");
+        Console.WriteLine($"[USB] Waiting for USB device on port {port} (requires iproxy)...");
 
         while (!ct.IsCancellationRequested)
         {
@@ -62,10 +62,9 @@ public sealed class StreamServer
             {
                 break;
             }
-            catch (Exception ex)
+            catch
             {
-                Console.WriteLine($"[USB] Waiting for device ({ex.Message})...");
-                await Task.Delay(1500, ct);
+                await Task.Delay(2000, ct);
             }
         }
     }
@@ -84,7 +83,7 @@ public sealed class StreamServer
                 byte[]? payload = null;
                 if (_capture.TryCaptureFrame(_frameBuffer, out int rowPitch, timeoutMs: 33))
                 {
-                    payload = _encoder.Encode(_frameBuffer, _capture.Width, _capture.Height, rowPitch);
+                    payload = _encoder.Encode(_frameBuffer, _capture.Width, _capture.Height, rowPitch, _capture.Left, _capture.Top);
                     lastPayload = payload;
                 }
                 else if (lastPayload is not null && !sentFirst)

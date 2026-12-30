@@ -9,13 +9,24 @@ struct ContentView: View {
             Color.black.ignoresSafeArea()
 
             if let frame = receiver.currentFrame, receiver.isConnected {
-                Image(uiImage: frame)
-                    .resizable()
-                    .scaledToFit()
-                    .ignoresSafeArea()
-                    .onTapGesture(count: 3) {
+                ZStack(alignment: .topTrailing) {
+                    Image(uiImage: frame)
+                        .resizable()
+                        .scaledToFit()
+                        .ignoresSafeArea()
+                        .onTapGesture(count: 3) {
+                            receiver.disconnect()
+                        }
+
+                    Button {
                         receiver.disconnect()
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title2)
+                            .foregroundColor(.white.opacity(0.8))
+                            .padding(12)
                     }
+                }
             } else {
                 VStack(spacing: 20) {
                     Text("MornitorX")
