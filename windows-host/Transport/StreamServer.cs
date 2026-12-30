@@ -76,19 +76,36 @@ public sealed class StreamServer
         await using (var stream = client.GetStream())
         {
             var header = new byte[FramePacket.HeaderSize];
+            byte[]? lastPayload = null;
+            bool sentFirst = false;
 
             while (!ct.IsCancellationRequested && client.Connected)
             {
-                if (!_capture.TryCaptureFrame(_frameBuffer, out int rowPitch, timeoutMs: 16))
+                byte[]? payload = null;
+                if (_capture.TryCaptureFrame(_frameBuffer, out int rowPitch, timeoutMs: 33))
+                {
+                    payload = _encoder.Encode(_frameBuffer, _capture.Width, _capture.Height, rowPitch);
+                    lastPayload = payload;
+                }
+                else if (lastPayload is not null && !sentFirst)
+                {
+                    payload = lastPayload;
+                }
+
+                if (payload is null)
                     continue;
 
-                byte[] payload = _encoder.Encode(_frameBuffer, _capture.Width, _capture.Height, rowPitch);
                 FramePacket.WriteHeader(header, PacketType.VideoFrame, (ushort)_capture.Width, (ushort)_capture.Height, payload.Length);
 
                 try
                 {
                     await stream.WriteAsync(header, ct);
                     await stream.WriteAsync(payload, ct);
+                    if (!sentFirst)
+                    {
+                        sentFirst = true;
+                        Console.WriteLine($"[Stream] Streaming {_capture.Width}x{_capture.Height} ({payload.Length} bytes)...");
+                    }
                 }
                 catch (IOException)
                 {
